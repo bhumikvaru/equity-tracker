@@ -1,0 +1,274 @@
+{
+  "sectors": [
+    {
+      "name": "NASDAQ",
+      "benchmark": "^QQQ"
+    },
+    {
+      "name": "Indian Private Banks",
+      "benchmark": "HDFCPVTBAN.NS"
+    },
+    {
+      "name": "Indian Hospitals",
+      "benchmark": "HEALTHAXIS.NS"
+    },
+    {
+      "name": "NBFCs",
+      "benchmark": "NIFTY_FIN_SERVICE.NS"
+    }
+  ],
+  "stocks": [
+    {
+      "symbol": "HDFCBANK.NS",
+      "name": "HDFC Bank",
+      "holding": false,
+      "sector": "Indian Private Banks"
+    },
+    {
+      "symbol": "ICICIBANK.NS",
+      "name": "ICICI Bank",
+      "holding": false,
+      "sector": "Indian Private Banks"
+    },
+    {
+      "symbol": "KOTAKBANK.NS",
+      "name": "Kotak Mahindra Bank",
+      "holding": false,
+      "sector": "Indian Private Banks"
+    },
+    {
+      "symbol": "AXISBANK.NS",
+      "name": "Axis Bank",
+      "holding": false,
+      "sector": "Indian Private Banks"
+    },
+    {
+      "symbol": "IDFCFIRSTB.NS",
+      "name": "IDFC First Bank",
+      "holding": false,
+      "sector": "Indian Private Banks"
+    },
+    {
+      "symbol": "APOLLOHOSP.NS",
+      "name": "Apollo Hospitals",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "MAXHEALTH.NS",
+      "name": "Max Healthcare",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "FORTIS.NS",
+      "name": "Fortis Healthcare",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "MEDANTA.NS",
+      "name": "Medanta (Global Health)",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "NH.NS",
+      "name": "Narayana Hrudayalaya",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "KIMS.NS",
+      "name": "KIMS Hospitals",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "ASTERDM.NS",
+      "name": "Aster DM Healthcare",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "RAINBOW.NS",
+      "name": "Rainbow Children's Medicare",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "JLHL.NS",
+      "name": "Jupiter Life Line Hospitals",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "YATHARTH.NS",
+      "name": "Yatharth Hospital",
+      "holding": false,
+      "sector": "Indian Hospitals"
+    },
+    {
+      "symbol": "BAJFINANCE.NS",
+      "name": "Bajaj Finance",
+      "holding": false,
+      "sector": "NBFCs"
+    },
+    {
+      "symbol": "AAPL",
+      "name": "Apple",
+      "holding": false,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "GOOG",
+      "name": "Alphabet Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "META",
+      "name": "Meta Platforms, Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corporation",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon.com, Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "NFLX",
+      "name": "Netflix, Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "TSM",
+      "name": "Taiwan Semiconductor Manufacturing Company Limited",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "SOXX",
+      "name": "iShares Semiconductor ETF",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "QQQ",
+      "name": "Invesco QQQ Trust",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "NOW",
+      "name": "ServiceNow, Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "AVGO",
+      "name": "Broadcom Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "DUOL",
+      "name": "Duolingo, Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "ORCL",
+      "name": "Oracle Corporation",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "MSCI",
+      "name": "MSCI Inc.",
+      "holding": true,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "PANW",
+      "name": "Palo Alto Networks, Inc.",
+      "holding": false,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "PLTR",
+      "name": "Palantir Technologies Inc.",
+      "holding": false,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "MU",
+      "name": "Micron Technology, Inc.",
+      "holding": false,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "QCOM",
+      "name": "QUALCOMM Incorporated",
+      "holding": false,
+      "sector": "NASDAQ"
+    },
+    {
+      "symbol": "AMD",
+      "name": "Advanced Micro Devices, Inc.",
+      "holding": false,
+      "sector": "NASDAQ"
+    }
+  ],
+  "commodities": [
+    {
+      "symbol": "GC=F",
+      "name": "Gold"
+    }
+  ],
+  "news": {
+    "lookbackDays": 21,
+    "maxPerStock": 4,
+    "categories": {
+      "results": true,
+      "dividend": true,
+      "corporate": true,
+      "deal": true,
+      "management": true,
+      "rating": true,
+      "regulatory": true,
+      "insider": true,
+      "orders": true,
+      "macro": true
+    },
+    "blockedSources": [
+      "Motley Fool",
+      "Stocktwits",
+      "Zacks",
+      "Benzinga",
+      "Simply Wall St",
+      "Insider Monkey",
+      "24/7 Wall St",
+      "MarketsMojo",
+      "Webull",
+      "Kotak Neo",
+      "Multibagg AI",
+      "Equitypandit"
+    ]
+  }
+}
