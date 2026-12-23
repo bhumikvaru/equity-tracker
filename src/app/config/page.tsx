@@ -25,8 +25,52 @@ const PRESETS = [
 ];
 
 type Hit = { symbol: string; name: string; exchange: string; type: string };
+type Auth = "open" | "signed-in" | "signed-out" | "not-configured";
+
+/** Sign-in state, plus the saved settings if we're allowed to see them. */
+async function fetchSettings(): Promise<{ state: Auth; cfg: AppConfig | null }> {
+  const { state } = (await (await fetch("/api/auth")).json()) as { state: Auth };
+  if (state !== "open" && state !== "signed-in") return { state, cfg: null };
+  return { state, cfg: (await (await fetch("/api/config")).json()) as AppConfig };
+}
+
+function SignIn({ onDone }: { onDone: () => void }) {
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    const r = await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+    setBusy(false);
+    if (r.ok) onDone();
+    else setErr(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Couldn't sign in.");
+  };
+  return (
+    <>
+      <div className="section-head">
+        <h2>Settings</h2>
+      </div>
+      <form onSubmit={submit} style={{ maxWidth: 360, display: "grid", gap: "0.75rem" }}>
+        <p className="muted" style={{ margin: 0 }}>Settings are password-protected.</p>
+        <label className="field">
+          <span className="kicker">Password</span>
+          <input className="input" type="password" autoComplete="current-password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
+        </label>
+        {err && <p role="alert" style={{ margin: 0, color: "var(--down, #b3261e)" }}>{err}</p>}
+        <div>
+          <button className="btn primary" disabled={busy || !pw}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </div>
+      </form>
+    </>
+  );
+}
 
 export default function ConfigPage() {
+  const [auth, setAuth] = useState<Auth | null>(null);
   const [cfg, setCfg] = useState<AppConfig | null>(null);
   const [saved, setSaved] = useState<string>("");
   const [toast, setToast] = useState("");
@@ -34,14 +78,18 @@ export default function ConfigPage() {
   const [hits, setHits] = useState<Hit[]>([]);
   const [addTo, setAddTo] = useState(""); // sector for newly searched stocks
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const apply = ({ state, cfg }: { state: Auth; cfg: AppConfig | null }) => {
+    setAuth(state);
+    if (!cfg) return;
+    setCfg(cfg);
+    setSaved(JSON.stringify(cfg));
+  };
+  const load = () => fetchSettings().then(apply);
 
   useEffect(() => {
-    fetch("/api/config")
-      .then((r) => r.json())
-      .then((c) => {
-        setCfg(c);
-        setSaved(JSON.stringify(c));
-      });
+    fetchSettings().then(apply);
   }, []);
 
   useEffect(() => {
@@ -56,6 +104,13 @@ export default function ConfigPage() {
     }, 250);
   }, [q]);
 
+  if (auth === "signed-out") return <SignIn onDone={load} />;
+  if (auth === "not-configured")
+    return (
+      <p className="empty">
+        Settings are locked: add a <code>SETTINGS_PASSWORD</code> environment variable in the Vercel project, then redeploy.
+      </p>
+    );
   if (!cfg) return <p className="loading">Opening the settings…</p>;
   const dirty = JSON.stringify(cfg) !== saved;
   const set = (patch: Partial<AppConfig>) => setCfg({ ...cfg, ...patch });
@@ -110,24 +165,75 @@ export default function ConfigPage() {
     xs: cfg.stocks.filter((x) => (name ? x.sector === name : !x.sector || !cfg.sectors.some((y) => y.name === x.sector))),
   }));
 
+  const flash = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 2800);
+  };
+
+  /** Download the saved settings as config.json (commit it to keep git in step with the site). */
+  const exportConfig = () => {
+    const blob = new Blob([JSON.stringify(JSON.parse(saved), null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "config.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  /** Load a config.json into the form; nothing is stored until you press Save. */
+  const importConfig = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const c = JSON.parse(await file.text()) as AppConfig;
+      if (!Array.isArray(c?.stocks) || !Array.isArray(c?.commodities) || !c.news) throw new Error();
+      setCfg({ ...c, sectors: c.sectors ?? [] });
+      flash(`Loaded ${file.name}: ${c.stocks.length} stocks. Review, then Save changes.`);
+    } catch {
+      flash("That file isn't a valid config.json.");
+    }
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const signOut = async () => {
+    await fetch("/api/auth", { method: "DELETE" });
+    setCfg(null);
+    setAuth("signed-out");
+  };
+
   const save = async () => {
     const r = await fetch("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
     if (r.ok) {
-      const c = await r.json();
+      const c = (await r.json()) as AppConfig;
       setCfg(c);
       setSaved(JSON.stringify(c));
-      setToast("Saved. Front Page and Technical Desk will refresh with your list.");
-    } else setToast("Couldn't save. Check the values.");
-    setTimeout(() => setToast(""), 2800);
+      flash("Saved. Front Page and Technical Desk will refresh with your list.");
+    } else if (r.status === 401) {
+      flash("Your sign-in expired. Sign in again; your edits are lost.");
+      setAuth("signed-out");
+    } else flash(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Couldn't save. Check the values.");
   };
 
   return (
     <>
       <div className="section-head">
         <h2>Settings</h2>
-        <button className="btn primary" disabled={!dirty} onClick={save}>
-          {dirty ? "Save changes" : "All saved"}
-        </button>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <button className="btn small ghost" onClick={exportConfig} title="Download the saved settings as config.json">
+            Export
+          </button>
+          <button className="btn small ghost" onClick={() => fileInput.current?.click()} title="Load a config.json into the form">
+            Import
+          </button>
+          <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(e) => importConfig(e.target.files?.[0])} />
+          {auth === "signed-in" && (
+            <button className="btn small ghost" onClick={signOut}>
+              Sign out
+            </button>
+          )}
+          <button className="btn primary" disabled={!dirty} onClick={save}>
+            {dirty ? "Save changes" : "All saved"}
+          </button>
+        </div>
       </div>
 
       {/* ------------------------------------------------ sectors */}

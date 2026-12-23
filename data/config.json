@@ -199,12 +199,6 @@
       "sector": "NASDAQ"
     },
     {
-      "symbol": "MSCI",
-      "name": "MSCI Inc.",
-      "holding": true,
-      "sector": "NASDAQ"
-    },
-    {
       "symbol": "PANW",
       "name": "Palo Alto Networks, Inc.",
       "holding": false,

@@ -52,6 +52,18 @@ All thresholds are in `RULES.levels` in `src/rules.ts`.
 
 Headlines must name the company and match a material category: results, dividend, split/bonus/buyback, M&A, management change, regulatory, promoter/insider, order win, or analyst rating. Clickbait patterns ("stocks to buy", "share price today", "X vs Y", "results date") and blocked sources are dropped. Near-duplicates are merged, with at most N stories per stock.
 
+## Hosting on Vercel
+
+Import the GitHub repo at [vercel.com/new](https://vercel.com/new); every push to `main` then deploys. In the project:
+
+1. **Storage → Marketplace → Upstash Redis** (free tier). It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`; Settings are saved there.
+2. **Settings → Environment Variables:** add `SETTINGS_PASSWORD`, the password for the Settings page. Without it, Settings stay locked.
+3. Redeploy so both take effect.
+
+**Settings on the hosted site** live in Redis. Until the first save, the site uses the `data/config.json` bundled at deploy time; after that the repo file and the site are separate. Use **Export** in Settings to download the site's settings as `config.json` and commit it, or **Import** to load a file into the form (then Save).
+
+**Locally** (`npm run dev`), Settings save to `data/config.json` with no password, unless you set `SETTINGS_PASSWORD` or the Redis variables in your environment.
+
 ---
 
 Data is delayed and unofficial. Signals are mechanical and educational, not investment advice.

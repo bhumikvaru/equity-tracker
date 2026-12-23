@@ -1,15 +1,20 @@
 import { connection, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/auth";
 import { clearCache } from "@/lib/cache";
 import { readConfig, writeConfig } from "@/lib/config";
 import type { AppConfig } from "@/lib/types";
 
 export async function GET() {
-  await connection(); // always read the file at request time
+  await connection(); // always read the settings at request time
+  const denied = await requireAuth();
+  if (denied) return denied;
   return NextResponse.json(await readConfig());
 }
 
 export async function PUT(req: Request) {
-  const body = (await req.json()) as AppConfig;
+  const denied = await requireAuth();
+  if (denied) return denied;
+  const body = (await req.json().catch(() => null)) as AppConfig | null;
   if (!Array.isArray(body?.stocks) || !Array.isArray(body?.commodities) || !body.news)
     return NextResponse.json({ error: "Invalid config" }, { status: 400 });
 
@@ -39,7 +44,11 @@ export async function PUT(req: Request) {
       blockedSources: (body.news.blockedSources ?? []).map((s) => s.trim()).filter(Boolean),
     },
   };
-  await writeConfig(clean);
+  try {
+    await writeConfig(clean);
+  } catch (err) {
+    return NextResponse.json({ error: (err as Error).message }, { status: 503 });
+  }
   clearCache(); // so pages reflect the change immediately
   return NextResponse.json(clean);
 }
